@@ -361,7 +361,7 @@ if(!still)addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.cl
 new IntersectionObserver(e=>near=e[0].isIntersecting,{rootMargin:'0px'}).observe(sec);new IntersectionObserver(e=>here=e[0].isIntersecting,{threshold:.45}).observe(sec);
 new ResizeObserver(size).observe(cv);size();let go=false;
 R.setAnimationLoop(()=>{if(!near)return;const r=sec.getBoundingClientRect(),q=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));if(q>.24)go=true;
-  sx+=(mx-sx)*.05;sy+=(my-sy)*.05;const rows=size.m<12,d=Math.max(W*.5/Math.tan(.2618)/C.aspect*(rows?1.1:1.15),rows?16:10),el=(rows?1.02:.98)-q*.22-sy*.05,az=(q-.5)*-.55+sx*.14;
+  sx+=(mx-sx)*.05;sy+=(my-sy)*.05;const rows=size.m<12,d=Math.max(W*.5/Math.tan(.2618)/C.aspect*(rows?1.32:1.15),rows?25:10),el=(rows?1.02:.98)-q*.22-sy*.05,az=(q-.5)*(rows?-.2:-.55)+sx*(rows?.07:.14);
   C.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);C.lookAt(0,rows?.9:1.1,rows?-1.2:0);
   keys.forEach((k,i)=>{const to=i===held?-.27:i===hov?-.09:0;if(go||still){k.v+=(to-k.y)*.16;k.v*=.74;k.y+=k.v}k.glow*=.955;if(i===hov)k.glow=Math.max(k.glow,.22);k.g.position.y=k.y;k.b.material.emissive.set('#3f6dff');k.b.material.emissiveIntensity=k.glow*1.5});
   R.render(S,C)});
