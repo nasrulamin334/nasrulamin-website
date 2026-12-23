@@ -233,7 +233,7 @@ public class BookingServlet extends HttpServlet {
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,P=window.PICTURES||{};
-const run=e=>{const r=e.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))},seen=(e,m=0)=>{const r=e.getBoundingClientRect();return r.bottom>-m&&r.top<innerHeight+m};
+const run=e=>{const r=e.getBoundingClientRect();return clamp(-r.top/(r.height-e.firstElementChild.offsetHeight))},seen=(e,m=0)=>{const r=e.getBoundingClientRect();return r.bottom>-m&&r.top<innerHeight+m};
 const mouse={x:0,y:0,sx:0,sy:0};if(!still)addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.clientX/innerWidth*2-1;mouse.y=e.clientY/innerHeight*2-1}});
 
 /* small WebGL helper: draws one full-screen picture through a shader */
@@ -274,13 +274,19 @@ function opening(){
 /* 2. the room folds open */
 const room=$('#room');function about(){const r=room.getBoundingClientRect();room.style.setProperty('--o',ease(clamp((innerHeight-r.top)/(innerHeight*.95))));room.style.setProperty('--mx',mouse.sx);room.style.setProperty('--my',mouse.sy)}
 
-/* 3. laptop: forty rendered frames, turned by scrolling */
-const shop=$('.shop'),c2=$('#c2'),x2=c2.getContext('2d'),N=40,fr=[];let asked=false,shown=-1;
-function barber(){
-  if(!asked&&seen(shop,innerHeight*2)){asked=true;for(const st of[4,2,1])for(let i=0;i<N;i+=st)if(!fr[i]){const m=fr[i]=new Image();m.onload=()=>shown=-1;m.src=`img/barber/${String(i).padStart(2,'0')}.webp`}}
-  if(!seen(shop))return;let f=Math.round(clamp(run(shop)/.82)*(N-1));const w=c2.clientWidth*Math.min(devicePixelRatio,1.5)|0,h=c2.clientHeight*Math.min(devicePixelRatio,1.5)|0;
-  let i=f;while(i>=0&&!(fr[i]?.complete&&fr[i].naturalWidth))i--;if(i<0||(i===shown&&c2.width===w&&c2.height===h))return;shown=i;c2.width=w;c2.height=h;const m=fr[i],s=Math.max(w/m.width,h/m.height),nar=innerWidth<=900&&innerHeight>innerWidth;
-  x2.drawImage(m,(w-m.width*s)*(nar?.72:.5),(h-m.height*s)*.55,m.width*s,m.height*s)}
+/* 3. laptop: forty rendered frames, turned by scrolling. Phones get smaller pictures; each one is opened once, off the main thread, and kept ready */
+const shop=$('.shop'),c2=$('#c2'),x2=c2.getContext('2d',{alpha:false}),N=40,touch=matchMedia('(hover:none)');let fr=[],set=null,shown=-1,at=-1;
+const frames=dir=>{fr.forEach(m=>m?.close?.());const mine=fr=[],q=[];for(const st of[8,4,2,1])for(let i=0;i<N;i+=st)if(!q.includes(i))q.push(i);set=dir;shown=-1;
+  const next=async()=>{const i=q.shift();if(i===undefined||fr!==mine)return;const u=`img/barber/${dir}${String(i).padStart(2,'0')}.webp`;let m;
+    try{const r=await fetch(u);if(!r.ok)throw 0;m=await createImageBitmap(await r.blob())}catch{m=await new Promise(ok=>{const g=new Image();g.onload=()=>ok(g);g.onerror=()=>ok(null);g.src=u})}
+    if(fr!==mine){m?.close?.();return}if(m)mine[i]=m;next()};for(let k=0;k<4;k++)next()};
+function barber(dt){
+  if(!seen(shop,innerHeight*2))return;const nar=innerWidth<=900&&innerHeight>innerWidth,dir=nar?'m/':touch.matches?'s/':'';if(set!==dir)frames(dir);
+  if(!seen(shop)){at=-1;return}
+  const f=clamp(run(shop)/.82)*(N-1);at=at<0||still?f:f+(at-f)*Math.pow(.0000006,dt);
+  const d=Math.min(devicePixelRatio,1.5),w=c2.clientWidth*d|0,h=c2.clientHeight*d|0,g=Math.round(at);let i=-1;for(let k=0;k<N&&i<0;k++)i=fr[g-k]?g-k:fr[g+k]?g+k:-1;
+  const fit=c2.width===w&&c2.height===h;if(i<0||(i===shown&&fit))return;shown=i;if(!fit){c2.width=w;c2.height=h}
+  const m=fr[i],s=Math.max(w/m.width,h/m.height);x2.drawImage(m,(w-m.width*s)*(nar?.72:.5),(h-m.height*s)*.55,m.width*s,m.height*s)}
 
 /* 4. website layers */
 const apart=$('.apart'),stack=$('#stack'),parts=$$('#parts li');function layers(){const p=run(apart),e=ease(clamp((p-.12)/.6));stack.style.setProperty('--e',e);stack.style.setProperty('--mx',mouse.sx);parts.forEach((l,i)=>l.classList.toggle('on',e>[-.1,.3,.55,.8][i]))}
@@ -313,7 +319,7 @@ if(!g7)con.style.background=`url(${P.hon}) 72% 60%/cover`;
 let was=0;
 (function loop(now){const dt=Math.min(.1,(now-was)/1000||0);was=now;
   {const k=1-Math.pow(.025,dt);mouse.sx+=(mouse.x-mouse.sx)*k;mouse.sy+=(mouse.y-mouse.sy)*k}
-  if(seen(tour))opening();else if(!film.paused)film.pause();if(seen(room,100))about();barber();if(seen(apart))layers();corridor();
+  if(seen(tour))opening();else if(!film.paused)film.pause();if(seen(room,100))about();barber(dt);if(seen(apart))layers();corridor();
   if(seen(con)){L+=clamp(want-L,-1.2*dt,.8*dt);if(still)L=want;if(g7?.ready)g7.draw([0,1,2],{t:L,s:still?3:now/1000,m:[mouse.sx,-mouse.sy]})}
   requestAnimationFrame(loop)})(0);
 }
