@@ -71,12 +71,24 @@ h1{font-size:clamp(56px,9vw,168px);font-weight:200;margin-left:-.05em}
 .about>p{margin:44px auto 0;padding:0 var(--pad);max-width:calc(62ch + 2*var(--pad));font-size:clamp(17px,1.4vw,21px);text-align:center}
 @media(max-width:800px){.room{height:118vw;min-height:0;perspective:800px}.wall{width:92vw}.wall h2{bottom:auto;top:4%;font-size:11vw}.wall.l h2{right:9vw}.wall.r h2{left:9vw}.wall pre{padding-top:34vw}.me{height:70%}.about>p{text-align:left}}
 
-/* ---- 3. barber: laptop opens on the counter ---- */
-.shop{height:330vh;position:relative;background:#04060e}
-.shop .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#02040bf2 4%,#02040bb0 27%,#0000 50%),linear-gradient(#000,#0000 14% 84%,#000)}
-.side{position:absolute;z-index:2;left:var(--pad);top:50%;translate:0 -50%;width:min(31vw,470px)}
+/* ---- 3. barber: a front door opens on the website. Only still pictures, moved by the browser's compositor ---- */
+.shop{--h:100vh;--w:max(calc(var(--h)*1.6),min(100vw,calc(var(--h)*1.72)));position:relative;height:var(--h);min-height:560px;overflow:hidden;background:#000}
+@supports(height:1svh){.shop{--h:100svh}}
+.set{position:absolute;width:var(--w);aspect-ratio:1.6;top:50%;left:max(calc(100vw - var(--w)),calc((100vw - var(--w))*.82));transform:translateY(-50%)}
+@media(min-aspect-ratio:172/100){.set::after{content:"";position:absolute;inset:0 62% 0 0;background:linear-gradient(90deg,#000,#0000);pointer-events:none}}
+.set>img{position:absolute;inset:0;width:100%;height:100%}.set .off{transition:opacity 1.5s .35s}.open .off{opacity:0}
+.set .way{position:absolute;left:59.66%;top:15.48%;width:18.68%;height:59.28%;object-fit:cover;object-position:top}
+.pole{position:absolute;left:88.27%;top:25.05%;width:2.75%;height:16%;overflow:hidden;background:#dfe6f5}.pole i{position:absolute;inset:0 0 auto;height:calc(var(--w)*.2);background:repeating-linear-gradient(145deg,#b0202c 0 calc(var(--w)*.015),#e8edf8 0 calc(var(--w)*.03),#2348b8 0 calc(var(--w)*.045),#e8edf8 0 calc(var(--w)*.06));animation:pole 3.4s linear infinite paused}.live .pole i{animation-play-state:running}
+.pole::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#020613d9,#0206130d 38%,#02061326 60%,#020613e0)}
+@keyframes pole{to{transform:translateY(calc(var(--w)*-.07325))}}
+.leaf{position:absolute;left:59.2%;top:14.04%;width:19.6%;height:62.23%;padding:0;border:0;background:none;perspective:var(--w);perspective-origin:50% 48.8%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.leaf span{position:absolute;inset:0;display:block;transform-origin:0 50%;transition:transform 1.9s cubic-bezier(.45,.02,.2,1) .15s;background:url(img/door/leaf.webp) 0 0/100% 100%}.leaf span::after{content:"";position:absolute;inset:0;background:#01040d;opacity:.28;transition:opacity 1.6s}
+.open .leaf span{transform:rotateY(-104deg)}.open .leaf span::after{opacity:.5}
+.shop::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#01030af0 2%,#01030ab0 26%,#0000 50%),linear-gradient(#000,#0000 14% 86%,#000)}
+.side{position:absolute;z-index:2;left:var(--pad);top:50%;transform:translateY(-50%);width:min(34vw,500px)}
 .side h2{font-size:clamp(36px,4.3vw,72px)}.side p{margin-top:18px}.side .btn{margin-top:28px}
-@media(max-width:900px) and (orientation:portrait){.shop canvas{height:62%;inset:0 0 auto}.shop .pin::after{background:linear-gradient(#000,#0000 12% 46%,#000 62%)}.side{top:auto;bottom:34px;translate:0;width:auto;right:var(--pad)}}
+@media(max-width:900px) and (orientation:portrait){.shop{--w:calc(var(--h)*1.04);height:auto;min-height:0;padding-bottom:56px}.set{position:relative;top:0;transform:none;left:calc(50vw - var(--w)*.69)}.side{position:relative;left:0;top:0;transform:none;width:auto;padding:0 var(--pad);margin-top:-14px}
+  .shop::after{bottom:auto;height:calc(var(--w)*.626);background:linear-gradient(#000,#0000 14% 78%,#000)}}
 
 /* ---- 4. website taken apart ---- */
 .apart{height:380vh;position:relative;background:radial-gradient(70% 80% at 72% 50%,#122a80,#070d22 55%,#000)}
@@ -128,7 +140,7 @@ h1{font-size:clamp(56px,9vw,168px);font-weight:200;margin-left:-.05em}
 
 /* ---- other screens ---- */
 @media(max-width:420px) and (max-height:700px){ /* small phones */
-  .side{bottom:18px}.side h2,.apart h2{font-size:30px}.side p,.apart p{font-size:15px;line-height:1.45;margin-top:9px}.side .btn,.apart .btn{margin-top:14px}.shop canvas{height:50%}.shop .pin::after{background:linear-gradient(#000,#0000 12% 36%,#000 50%)}
+  .side h2,.apart h2{font-size:30px}.side p,.apart p{font-size:15px;line-height:1.45;margin-top:9px}.side .btn,.apart .btn{margin-top:14px}
   .apart .pin{padding-top:20px}.stack{margin-top:3vh;width:84%}.apart .pin>div:first-child{margin-top:3vh}.parts{font-size:14.5px;gap:5px;margin-top:10px}
   .contact{min-height:0;padding-top:64px}.contact h2{font-size:40px}.contact p{font-size:16px;margin:14px 0 18px}.contact footer span{display:none}
   h1{font-size:46px}.stop ul{font-size:15px;gap:7px;margin-top:12px}
@@ -136,7 +148,7 @@ h1{font-size:clamp(56px,9vw,168px);font-weight:200;margin-left:-.05em}
 @media(max-height:500px) and (orientation:landscape){ /* phones held sideways */
   body{font-size:15px;line-height:1.45}
   h1{font-size:56px}.cap{bottom:16px}.cap h2{font-size:36px}.cap p{font-size:15px;margin-top:6px}.tools button{font-size:14px}.tools button::before{top:12px;bottom:12px}
-  .side{width:36vw}.side h2,.apart h2{font-size:28px}.side p,.apart p{margin-top:8px;font-size:14.5px}.side .btn,.apart .btn{margin-top:12px;min-height:44px}
+  .shop{min-height:0}.side{width:40vw}.side h2,.apart h2{font-size:28px}.side p,.apart p{margin-top:8px;font-size:14.5px}.side .btn,.apart .btn{margin-top:12px;min-height:44px}
   .apart .pin{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px}.parts{margin-top:10px;gap:4px;font-size:14px}.parts li{line-height:1.3}
   .stop b{font-size:58px}.stop h3{font-size:18px;margin-top:4px}.stop ul{font-size:14px;gap:4px;margin-top:8px}.walk .pin>h2{font-size:18px}
   .keys{min-height:0;height:104vh}.say{top:16px}.say h2{font-size:32px}.say p{font-size:14.5px}
@@ -191,10 +203,13 @@ public class BookingServlet extends HttpServlet {
   <p>I'm Muhammad Nasrul Amin, a final-year software engineering student at Universiti Malaysia Terengganu, finishing my industrial training at Terengganu Strategic &amp; Integrity Institute (TSIS). My days are split between websites and databases on one screen, and floor plans, models and renders on the other.</p>
 </section>
 
-<section class="shop" id="work"><div class="pin">
-  <canvas id="c2" role="img" aria-label="A laptop opens on a barber's counter beside a turning barber pole, showing the Local Housecall Barber website"></canvas>
+<section class="shop" id="work">
+  <div class="set"><img src="img/door/on.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async"><img class="off" src="img/door/off.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async">
+    <img class="way" src="img/door/site.webp" width="482" height="972" alt="Local Housecall Barber website: Premium cuts at your door" loading="lazy" decoding="async"><div class="pole"><i></i></div>
+    <button class="leaf" id="door" aria-label="Front door" aria-pressed="false"><span></span></button></div>
   <div class="side"><h2>Local Housecall Barber</h2><p>Book a barber to your house, pay online, and ask an AI advisor which cut suits you. My final year project, designed, built and launched alone, and shown at PAMERKOM.</p><p class="mute">Java (JSP/Servlet), MySQL, Tomcat, ToyyibPay</p><a class="btn" href="https://local-housecall-barber.onrender.com/index.jsp" target="_blank" rel="noopener">Open the site</a></div>
-</div></section>
+
+</section>
 
 <section class="apart" id="tsis"><div class="pin">
   <div><h2>TSIS official website</h2><p>A state think tank's website, coded from scratch. Scroll to take it apart.</p>
@@ -274,19 +289,11 @@ function opening(){
 /* 2. the room folds open */
 const room=$('#room');function about(){const r=room.getBoundingClientRect();room.style.setProperty('--o',ease(clamp((innerHeight-r.top)/(innerHeight*.95))));room.style.setProperty('--mx',mouse.sx);room.style.setProperty('--my',mouse.sy)}
 
-/* 3. laptop: forty rendered frames, turned by scrolling. Phones get smaller pictures; each one is opened once, off the main thread, and kept ready */
-const shop=$('.shop'),c2=$('#c2'),x2=c2.getContext('2d',{alpha:false}),N=40,touch=matchMedia('(hover:none)');let fr=[],set=null,shown=-1,at=-1;
-const frames=dir=>{fr.forEach(m=>m?.close?.());const mine=fr=[],q=[];for(const st of[8,4,2,1])for(let i=0;i<N;i+=st)if(!q.includes(i))q.push(i);set=dir;shown=-1;
-  const next=async()=>{const i=q.shift();if(i===undefined||fr!==mine)return;const u=`img/barber/${dir}${String(i).padStart(2,'0')}.webp`;let m;
-    try{const r=await fetch(u);if(!r.ok)throw 0;m=await createImageBitmap(await r.blob())}catch{m=await new Promise(ok=>{const g=new Image();g.onload=()=>ok(g);g.onerror=()=>ok(null);g.src=u})}
-    if(fr!==mine){m?.close?.();return}if(m)mine[i]=m;next()};for(let k=0;k<4;k++)next()};
-function barber(dt){
-  if(!seen(shop,innerHeight*2))return;const nar=innerWidth<=900&&innerHeight>innerWidth,dir=nar?'m/':touch.matches?'s/':'';if(set!==dir)frames(dir);
-  if(!seen(shop)){at=-1;return}
-  const f=clamp(run(shop)/.82)*(N-1);at=at<0||still?f:f+(at-f)*Math.pow(.0000006,dt);
-  const d=Math.min(devicePixelRatio,1.5),w=c2.clientWidth*d|0,h=c2.clientHeight*d|0,g=Math.round(at);let i=-1;for(let k=0;k<N&&i<0;k++)i=fr[g-k]?g-k:fr[g+k]?g+k:-1;
-  const fit=c2.width===w&&c2.height===h;if(i<0||(i===shown&&fit))return;shown=i;if(!fit){c2.width=w;c2.height=h}
-  const m=fr[i],s=Math.max(w/m.width,h/m.height);x2.drawImage(m,(w-m.width*s)*(nar?.72:.5),(h-m.height*s)*.55,m.width*s,m.height*s)}
+/* 3. the front door: opens once when it comes into view, then belongs to the visitor */
+const shop=$('.shop'),door=$('#door');let knocked=false;const swing=o=>{shop.classList.toggle('open',o);door.setAttribute('aria-pressed',o)};
+door.onclick=()=>{knocked=true;swing(!shop.classList.contains('open'))};
+new IntersectionObserver(e=>{if(e[0].intersectionRatio>=.6&&!knocked){knocked=true;swing(true)}},{threshold:.6}).observe(door);
+new IntersectionObserver(e=>shop.classList.toggle('live',e[0].isIntersecting)).observe(shop);
 
 /* 4. website layers */
 const apart=$('.apart'),stack=$('#stack'),parts=$$('#parts li');function layers(){const p=run(apart),e=ease(clamp((p-.12)/.6));stack.style.setProperty('--e',e);stack.style.setProperty('--mx',mouse.sx);parts.forEach((l,i)=>l.classList.toggle('on',e>[-.1,.3,.55,.8][i]))}
@@ -319,7 +326,7 @@ if(!g7)con.style.background=`url(${P.hon}) 72% 60%/cover`;
 let was=0;
 (function loop(now){const dt=Math.min(.1,(now-was)/1000||0);was=now;
   {const k=1-Math.pow(.025,dt);mouse.sx+=(mouse.x-mouse.sx)*k;mouse.sy+=(mouse.y-mouse.sy)*k}
-  if(seen(tour))opening();else if(!film.paused)film.pause();if(seen(room,100))about();barber(dt);if(seen(apart))layers();corridor();
+  if(seen(tour))opening();else if(!film.paused)film.pause();if(seen(room,100))about();if(seen(apart))layers();corridor();
   if(seen(con)){L+=clamp(want-L,-1.2*dt,.8*dt);if(still)L=want;if(g7?.ready)g7.draw([0,1,2],{t:L,s:still?3:now/1000,m:[mouse.sx,-mouse.sy]})}
   requestAnimationFrame(loop)})(0);
 }
